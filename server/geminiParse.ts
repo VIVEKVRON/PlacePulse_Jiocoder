@@ -61,43 +61,48 @@ Notice:
 ${text}`
 
     const GEMINI_MODELS = [
+      'gemini-flash-lite-latest',
       'gemini-3.8-flash',
       'gemini-flash-latest',
-      'gemini-flash-lite-latest',
     ] as const
 
     for (const model of GEMINI_MODELS) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`
-      const geminiResponse = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          },
-        }),
-      })
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`
+        const geminiResponse = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(4500),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.1,
+            },
+          }),
+        })
 
-      if (!geminiResponse.ok) {
+        if (!geminiResponse.ok) {
+          continue
+        }
+
+        const geminiJson = (await geminiResponse.json()) as {
+          candidates?: Array<{
+            content?: { parts?: Array<{ text?: string }> }
+          }>
+        }
+        const contentText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text
+        if (!contentText) {
+          continue
+        }
+
+        const parsed = JSON.parse(contentText) as ParsedNoticeBody
+        return {
+          status: 200,
+          body: { configured: true, fallback: false, model, data: parsed },
+        }
+      } catch {
         continue
-      }
-
-      const geminiJson = (await geminiResponse.json()) as {
-        candidates?: Array<{
-          content?: { parts?: Array<{ text?: string }> }
-        }>
-      }
-      const contentText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text
-      if (!contentText) {
-        continue
-      }
-
-      const parsed = JSON.parse(contentText) as ParsedNoticeBody
-      return {
-        status: 200,
-        body: { configured: true, fallback: false, model, data: parsed },
       }
     }
 

@@ -315,7 +315,7 @@ export async function parsePlacementNotice(
   rawText: string
 ): Promise<ParsedNoticeResult> {
   const controller = new AbortController()
-  const timer = window.setTimeout(() => controller.abort(), 5500)
+  const timer = window.setTimeout(() => controller.abort(), 8000)
 
   try {
     const response = await fetch('/api/parse-jd', {

@@ -2,11 +2,11 @@
 
 **AI-powered Campus Placement Prep & Application Tracker built with Linear/Notion-grade UI polish.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-placepulse.vercel.app-6366F1?style=for-the-badge&logo=vercel&logoColor=white)](https://placepulse.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-placepulse--jiocoder.vercel.app-6366F1?style=for-the-badge&logo=vercel&logoColor=white)](https://placepulse-jiocoder.vercel.app)
 [![Built for JioCoder Hackathon 2026](https://img.shields.io/badge/JioCoder%20Hackathon-2026-10B981?style=for-the-badge)](#author)
 [![TypeScript](https://img.shields.io/badge/TypeScript-React%2019-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#tech-stack--architecture)
 
-> **[Live Demo](https://placepulse.vercel.app)** *(Placeholder URL — update with the exact Vercel deployment link once deployed.)*
+> **[Live Demo — https://placepulse-jiocoder.vercel.app](https://placepulse-jiocoder.vercel.app)**
 
 ---
 
@@ -24,7 +24,7 @@ During campus placement season, opportunity notices arrive as **messy WhatsApp f
 **PlacePulse** opens directly into a rich, zero-login interactive workspace (seeded with 6 active campus drives for a 4th-year B.E. CSE profile at `9.2` CGPA / `0` Backlogs, persisted in `localStorage`):
 
 - **5-Stage Drag-and-Drop Kanban Pipeline**: Track drives across `Eligible / Open`, `Applied`, `Online Assessment`, `Technical Interview`, and `HR / Offer` using HTML5 drag-and-drop or a per-card quick-move menu, enhanced with `motion/react` layout transitions.
-- **AI Placement Notice Parser (`+ Parse Placement Notice`)**: Paste any messy placement email or WhatsApp forward—or test in one click with two built-in **Try Sample Notice** chips. Calls `/api/parse-jd` (Google Gemini `gemini-2.5-flash`) with an automatic deterministic client-side smart parser fallback so notice extraction works reliably even without an API key.
+- **AI Placement Notice Parser (`+ Parse Placement Notice`)**: Paste any messy placement email or WhatsApp forward—or test in one click with two built-in **Try Sample Notice** chips. Calls `/api/parse-jd` (Google Gemini `gemini-3.8-flash` with fallback to `gemini-flash-latest`) with an automatic deterministic client-side smart parser fallback so notice extraction works reliably even without an API key.
 - **Dynamic CGPA & Backlog Eligibility Checker**: Automatically compares each drive's cutoff against your profile (editable live in Settings alongside **Reset Demo Data**), rendering real-time emerald **Eligible** or rose **Ineligible** badges across every card.
 - **4-Tab Slide-Over Company Prep Drawer**:
   - **Overview**: Compensation (`LPA`), cutoff criteria, registration/OA/interview schedule, portal link, and auto-saved personal notes.
@@ -43,7 +43,7 @@ During campus placement season, opportunity notices arrive as **messy WhatsApp f
 |---|---|
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4, `shadcn/ui` (Radix UI), Lucide Icons |
 | **Motion & Charts** | `motion/react` (`layoutId` shared element transitions, `MotionConfig reducedMotion="user"`), Recharts |
-| **AI & Serverless API** | Vercel Serverless Function (`api/parse-jd.ts`), Vite dev middleware (`vite.config.ts`), shared Gemini REST handler (`server/geminiParse.ts` → `gemini-2.5-flash`), deterministic local fallback (`src/lib/jdParser.ts`) |
+| **AI & Serverless API** | Vercel Serverless Function (`api/parse-jd.ts`), Vite dev middleware (`vite.config.ts`), shared Gemini REST handler (`server/geminiParse.ts` → `gemini-3.8-flash` / `gemini-flash-latest`), deterministic local fallback (`src/lib/jdParser.ts`) |
 | **Persistence** | Client-side `localStorage` (`placepulse_workspace_v1`) with instant demo seed & reset |
 
 ### Project Structure

@@ -3,10 +3,12 @@
 **AI-powered Campus Placement Prep & Application Tracker built with Linear/Notion-grade UI polish.**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-placepulse--jiocoder.vercel.app-6366F1?style=for-the-badge&logo=vercel&logoColor=white)](https://placepulse-jiocoder.vercel.app)
+[![Demo Video](https://img.shields.io/badge/Demo%20Video-Google%20Drive-FF8800?style=for-the-badge&logo=google-drive&logoColor=white)](https://drive.google.com/file/d/1AS8WNTsVVt6SjAaEzcBixnzRkd1SoroC/view?usp=sharing)
 [![Built for JioCoder Hackathon 2026](https://img.shields.io/badge/JioCoder%20Hackathon-2026-10B981?style=for-the-badge)](#author)
 [![TypeScript](https://img.shields.io/badge/TypeScript-React%2019-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#tech-stack--architecture)
 
-> **[Live Demo — https://placepulse-jiocoder.vercel.app](https://placepulse-jiocoder.vercel.app)**
+> 🚀 **[Live Demo — https://placepulse-jiocoder.vercel.app](https://placepulse-jiocoder.vercel.app)**  
+> 🎬 **[Watch 1080p Video Walkthrough (Google Drive)](https://drive.google.com/file/d/1AS8WNTsVVt6SjAaEzcBixnzRkd1SoroC/view?usp=sharing)**
 
 ---
 

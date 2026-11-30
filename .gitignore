@@ -12,6 +12,11 @@ dist
 dist-ssr
 __pycache__/
 *.pyc
+raw_demo.webm
+raw_demo.mp4
+*.mp4
+*.mp3
+*.webm
 .env
 .env.local
 .env.*.local

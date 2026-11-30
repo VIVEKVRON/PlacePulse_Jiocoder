@@ -84,8 +84,8 @@ During campus placement season, opportunity notices arrive as **messy WhatsApp f
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/VIVEKVRON/placepulse-jiocoder.git
-   cd placepulse-jiocoder
+   git clone https://github.com/VIVEKVRON/PlacePulse_Jiocoder.git
+   cd PlacePulse_Jiocoder
    ```
 
 2. **Install dependencies**

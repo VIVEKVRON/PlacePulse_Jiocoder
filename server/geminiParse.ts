@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-interface ParsedNoticeBody {
+export interface ParsedNoticeBody {
   company?: string
   role?: string
   location?: string
@@ -14,47 +14,32 @@ interface ParsedNoticeBody {
   jdSummary?: string
 }
 
-function sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
-  res.statusCode = statusCode
-  res.setHeader('Content-Type', 'application/json')
-  res.end(JSON.stringify(body))
+export interface ParseJdResponsePayload {
+  status: number
+  body: Record<string, unknown>
 }
 
-async function readRequestBody(req: IncomingMessage): Promise<string> {
-  return await new Promise((resolve, reject) => {
-    const chunks: Buffer[] = []
-    req.on('data', (chunk: Buffer) => chunks.push(chunk))
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')))
-    req.on('error', reject)
-  })
-}
-
-export async function handleParseJdRequest(
-  req: IncomingMessage,
-  res: ServerResponse,
+export async function parseNoticeTextWithGemini(
+  text: unknown,
   explicitApiKey?: string
-): Promise<void> {
-  if (req.method !== 'POST') {
-    sendJson(res, 405, { error: 'Method not allowed' })
-    return
+): Promise<ParseJdResponsePayload> {
+  if (!text || typeof text !== 'string' || !text.trim()) {
+    return {
+      status: 400,
+      body: { error: 'Missing placement notice text' },
+    }
+  }
+
+  const apiKey = (explicitApiKey ?? process.env.GEMINI_API_KEY)?.trim()
+  if (!apiKey) {
+    // Return 200 with configured=false so the client falls back cleanly with zero browser console errors
+    return {
+      status: 200,
+      body: { configured: false, fallback: true, data: null },
+    }
   }
 
   try {
-    const rawBody = await readRequestBody(req)
-    const { text } = JSON.parse(rawBody || '{}') as { text?: string }
-
-    if (!text || typeof text !== 'string' || !text.trim()) {
-      sendJson(res, 400, { error: 'Missing placement notice text' })
-      return
-    }
-
-    const apiKey = (explicitApiKey ?? process.env.GEMINI_API_KEY)?.trim()
-    if (!apiKey) {
-      // Return 200 with configured=false so the client falls back cleanly with zero browser console errors
-      sendJson(res, 200, { configured: false, fallback: true, data: null })
-      return
-    }
-
     const prompt = `Extract structured campus placement drive details from the notice below.
 Current ISO timestamp: ${new Date().toISOString()}.
 Return ONLY valid JSON matching these keys:
@@ -89,8 +74,10 @@ ${text}`
     })
 
     if (!geminiResponse.ok) {
-      sendJson(res, 200, { configured: false, fallback: true, data: null })
-      return
+      return {
+        status: 200,
+        body: { configured: false, fallback: true, data: null },
+      }
     }
 
     const geminiJson = (await geminiResponse.json()) as {
@@ -100,12 +87,55 @@ ${text}`
     }
     const contentText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text
     if (!contentText) {
-      sendJson(res, 200, { configured: false, fallback: true, data: null })
-      return
+      return {
+        status: 200,
+        body: { configured: false, fallback: true, data: null },
+      }
     }
 
     const parsed = JSON.parse(contentText) as ParsedNoticeBody
-    sendJson(res, 200, { configured: true, fallback: false, data: parsed })
+    return {
+      status: 200,
+      body: { configured: true, fallback: false, data: parsed },
+    }
+  } catch {
+    return {
+      status: 200,
+      body: { configured: false, fallback: true, data: null },
+    }
+  }
+}
+
+function sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
+  res.statusCode = statusCode
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify(body))
+}
+
+async function readRequestBody(req: IncomingMessage): Promise<string> {
+  return await new Promise((resolve, reject) => {
+    const chunks: Buffer[] = []
+    req.on('data', (chunk: Buffer) => chunks.push(chunk))
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')))
+    req.on('error', reject)
+  })
+}
+
+export async function handleParseJdRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  explicitApiKey?: string
+): Promise<void> {
+  if (req.method !== 'POST') {
+    sendJson(res, 405, { error: 'Method not allowed' })
+    return
+  }
+
+  try {
+    const rawBody = await readRequestBody(req)
+    const { text } = JSON.parse(rawBody || '{}') as { text?: unknown }
+    const result = await parseNoticeTextWithGemini(text, explicitApiKey)
+    sendJson(res, result.status, result.body)
   } catch {
     sendJson(res, 200, { configured: false, fallback: true, data: null })
   }
